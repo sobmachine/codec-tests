@@ -111,9 +111,9 @@
 
     function getCodec(file) {
       if (file.startsWith("original")) return "WAVE";
-      if (file.startsWith("aac_fdk")) return "AAC (FDK)";
-      if (file.startsWith("aac_hev2")) return "AAC (HEv2)";
-      if (file.startsWith("aac_he")) return "AAC (HE)";
+      if (file.startsWith("aac_fdk")) return "AAC (via libfdk_aac)";
+      if (file.startsWith("aac_hev2")) return "AAC (HEv2 via libfdk_aac)";
+      if (file.startsWith("aac_he")) return "AAC (HE via libfdk_aac)";
       if (file.startsWith("aac_native")) return "AAC (Native)";
       if (file.startsWith("mp3")) return "MP3";
       if (file.startsWith("opus")) return "Opus";
