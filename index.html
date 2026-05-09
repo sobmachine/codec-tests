@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tests</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', sans-serif;
+      background: linear-gradient(135deg, #eeeeee, #eeeeee);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 900px;
+      width: 100%;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    p {
+      color: #555;
+      margin-bottom: 40px;
+    }
+
+    .section {
+      margin-bottom: 50px;
+      text-align: left;
+    }
+
+    .section h2 {
+      margin-bottom: 15px;
+      font-size: 1.5rem;
+      border-left: 5px solid #ffb6d9;
+      padding-left: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      background: white;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 15px 30px rgba(0,0,0,0.12);
+    }
+
+    .title {
+      font-weight: 600;
+      margin-bottom: 10px;
+      word-break: break-word;
+      font-size: 0.9rem;
+    }
+
+    audio {
+      width: 100%;
+      outline: none;
+    }
+
+    footer {
+      margin-top: 50px;
+      font-size: 0.9rem;
+      color: #888;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Tests Created in FFMPEG</h1>
+
+    <div id="sections"></div>
+
+    <footer>
+      made with mathematics and shittiness
+    </footer>
+  </div>
+
+  <script>
+    const files = [
+      "original.wav",
+      "aac_fdk_128k.m4a","aac_fdk_160k.m4a","aac_fdk_192k.m4a","aac_fdk_256k.m4a","aac_fdk_320k.m4a","aac_fdk_32k.m4a","aac_fdk_64k.m4a","aac_fdk_96k.m4a",
+      "aac_he_128k.m4a","aac_he_160k.m4a","aac_he_192k.m4a","aac_he_256k.m4a","aac_he_320k.m4a","aac_he_32k.m4a","aac_he_64k.m4a","aac_he_96k.m4a",
+      "aac_hev2_128k.m4a","aac_hev2_160k.m4a","aac_hev2_192k.m4a","aac_hev2_256k.m4a","aac_hev2_320k.m4a","aac_hev2_32k.m4a","aac_hev2_64k.m4a","aac_hev2_96k.m4a",
+      "aac_native_128k.m4a","aac_native_160k.m4a","aac_native_192k.m4a","aac_native_256k.m4a","aac_native_320k.m4a","aac_native_32k.m4a","aac_native_64k.m4a","aac_native_96k.m4a",
+      "mp3_128k.mp3","mp3_160k.mp3","mp3_192k.mp3","mp3_256k.mp3","mp3_320k.mp3","mp3_32k.mp3","mp3_64k.mp3","mp3_96k.mp3",
+      "opus_128k.opus","opus_160k.opus","opus_192k.opus","opus_256k.opus","opus_320k.opus","opus_32k.opus","opus_64k.opus","opus_96k.opus",
+      "vorbis_128k.ogg","vorbis_160k.ogg","vorbis_192k.ogg","vorbis_256k.ogg","vorbis_320k.ogg","vorbis_64k.ogg","vorbis_96k.ogg"
+    ];
+
+    const basePath = "";
+    const container = document.getElementById("sections");
+
+    function getCodec(file) {
+      if (file.startsWith("original")) return "WAVE";
+      if (file.startsWith("aac_fdk")) return "AAC (FDK)";
+      if (file.startsWith("aac_hev2")) return "AAC (HEv2)";
+      if (file.startsWith("aac_he")) return "AAC (HE)";
+      if (file.startsWith("aac_native")) return "AAC (Native)";
+      if (file.startsWith("mp3")) return "MP3";
+      if (file.startsWith("opus")) return "Opus";
+      if (file.startsWith("vorbis")) return "Vorbis";
+      return "Other";
+    }
+
+    const grouped = {};
+
+    files.forEach(file => {
+      const codec = getCodec(file);
+      if (!grouped[codec]) grouped[codec] = [];
+      grouped[codec].push(file);
+    });
+
+    Object.keys(grouped).forEach(codec => {
+      const section = document.createElement("div");
+      section.className = "section";
+
+      const title = document.createElement("h2");
+      title.textContent = codec;
+
+      const grid = document.createElement("div");
+      grid.className = "grid";
+
+      grouped[codec]
+        .sort((a, b) => {
+          const getBitrate = f => parseInt(f.match(/_(\d+)k/)[1]);
+          return getBitrate(a) - getBitrate(b);
+        })
+        .forEach(file => {
+          const card = document.createElement("div");
+          card.className = "card";
+
+          const label = document.createElement("div");
+          label.className = "title";
+          label.textContent = file;
+
+          const audio = document.createElement("audio");
+          audio.controls = true;
+          audio.src = basePath + file;
+
+          card.appendChild(label);
+          card.appendChild(audio);
+          grid.appendChild(card);
+        });
+
+      section.appendChild(title);
+      section.appendChild(grid);
+      container.appendChild(section);
+    });
+  </script>
+</body>
+</html>
